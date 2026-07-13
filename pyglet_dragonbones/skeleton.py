@@ -3,6 +3,7 @@ import os
 import pyglet
 from .animation.skeleton_animation_manager import SkeletonAnimationManager
 from .skeleton_structure_manager import SkeletonStructureManager
+from .utils.math_utils import approach_angle
 from typing import TYPE_CHECKING, Literal, Callable
 
 if TYPE_CHECKING:
@@ -13,13 +14,12 @@ if TYPE_CHECKING:
 
 class Skeleton:
     bones: dict[str, "Bone"]
+    bone_update_order: list["Bone"]
     slots: dict[str, "Slot"] | None
 
     _position: tuple[float, float]
     _angle: float
     _scale: tuple[float, float]
-
-    _target_angle: float | None = None
 
     def __init__(
         self,
@@ -55,11 +55,13 @@ class Skeleton:
 
         structure_manager = SkeletonStructureManager(self)
         self.bones = structure_manager.bones
+        self.bone_update_order = structure_manager.bone_update_order
         self.slots = structure_manager.slots
 
-        self.position = (0, 0)
-        self.scale = (1, 1)
-        self.angle = 0
+        self._position = (0.0, 0.0)
+        self._scale = (1.0, 1.0)
+        self._angle = 0.0
+        self._target_angle: float | None = None
 
         self.animation_manager = self._get_animation_manager()
 
@@ -134,12 +136,15 @@ class Skeleton:
         """
         Updates the skeleton. The logic part always runs, the visual part is optional.
         """
+        # Spikes (window resize, tab focus) must not blow up smoothing / animation.
+        dt = max(0.0, min(dt, 0.1))
+
         self.animation_manager.update(dt)
         self.update_angle_to_target(dt)
 
         if self.render:
             self.animation_manager.update_visuals(dt)
-            for bone in self.bones.values():
+            for bone in self.bone_update_order:
                 bone.update(dt)
 
     def draw(self, dt):
@@ -147,8 +152,10 @@ class Skeleton:
 
     def update_angle_to_target(self, dt):
         if self._target_angle is not None:
-            angle_diff = (self._target_angle - self.angle + 180) % 360 - 180
-            self.angle += angle_diff * self.angle_smoothing_speed * dt
+            # Treat angle_smoothing_speed as a per-second rate (independent of config fps).
+            self.angle = approach_angle(
+                self.angle, self._target_angle, self.angle_smoothing_speed, dt, fps=1.0
+            )
 
     @property
     def current_animation_name(self):

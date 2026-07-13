@@ -22,13 +22,13 @@ class Bone:
 
         self._parent = parent
 
-        self._position: tuple[float, float] = (0, 0)
+        self._position: tuple[float, float] = (0.0, 0.0)
         self._angle: float = 0.0
-        self._scale: tuple[float, float] = (1, 1)
+        self._scale: tuple[float, float] = (1.0, 1.0)
 
-        self._relative_position: tuple[float, float] = (0, 0)
+        self._relative_position: tuple[float, float] = (0.0, 0.0)
         self._relative_angle: float = 0.0
-        self._relative_scale: tuple[float, float] = (1, 1)
+        self._relative_scale: tuple[float, float] = (1.0, 1.0)
 
         self.transform = BoneTransform(bone_info, self)
 
@@ -45,6 +45,12 @@ class Bone:
     @parent.setter
     def parent(self, value: "Skeleton | Bone | None"):
         self._parent = value
+
+    @property
+    def attached_to_skeleton(self) -> bool:
+        """True when this bone's parent is the skeleton root (not another bone)."""
+        parent = self._parent
+        return parent is not None and not isinstance(parent, Bone)
 
     @property
     def position(self) -> tuple[float, float]:
@@ -112,24 +118,13 @@ class Bone:
     def on_animation_start(self):
         self.transform.on_animation_start()
 
-    def _update_position(self):
+    def _update_slots(self):
         for slot in self.slots.values():
-            slot.update_position()
-
-    def _update_angle(self):
-        for slot in self.slots.values():
-            slot.update_angle()
-
-    def _update_scale(self):
-        for slot in self.slots.values():
-            slot.update_scale()
+            slot.update_visuals()
 
     def update(self, dt):
         self.transform.update(dt)
-
-        self._update_scale()
-        self._update_angle()
-        self._update_position()
+        self._update_slots()
 
     def do_default_pose(self):
         self.transform.do_default_pose()

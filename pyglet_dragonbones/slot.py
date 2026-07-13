@@ -55,6 +55,16 @@ class Slot:
     def do_default_pose(self):
         self.change_display(self.default_display)
 
+    def update_visuals(self):
+        """Sync the sprite to the parent bone's current world transform."""
+        self.sprite.scale_x = self.bone.scale[0] * self.relative_scale[0]
+        self.sprite.scale_y = self.bone.scale[1] * self.relative_scale[1]
+        self.sprite.rotation = (
+            self.bone.angle + self.relative_angle + self.texture_angle
+        )
+        self.sprite.x = self.bone.position[0] + self.relative_position[0]
+        self.sprite.y = self.bone.position[1] + self.relative_position[1]
+
     def update_position(self):
         """Follow parent bone's position"""
         self.sprite.x = self.bone.position[0] + self.relative_position[0]
@@ -65,7 +75,6 @@ class Slot:
         self.sprite.rotation = (
             self.bone.angle + self.relative_angle + self.texture_angle
         )
-        # self.sprite.rotation = self.bone.angle + self.relative_angle
 
     def update_scale(self):
         """Follow parent bone's scale"""

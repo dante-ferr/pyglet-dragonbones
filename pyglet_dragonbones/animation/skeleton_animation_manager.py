@@ -7,9 +7,6 @@ if TYPE_CHECKING:
 
 
 class SkeletonAnimationManager:
-    current_name: str | None = None
-    current: SkeletonAnimation | None = None
-
     def __init__(
         self, animation_data, skeleton: "Skeleton", framerate: float, render: bool
     ):
@@ -17,6 +14,8 @@ class SkeletonAnimationManager:
         self.skeleton = skeleton
         self.framerate = framerate
         self.render = render
+        self.current_name: str | None = None
+        self.current: SkeletonAnimation | None = None
 
     def run(
         self,

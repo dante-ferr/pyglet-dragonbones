@@ -1,5 +1,6 @@
 from typing import TYPE_CHECKING, TypedDict, cast, Literal, Callable
 from .bone_event import BoneEvent, BoneEventType
+from .frame_utils import normalize_frame_sequence
 
 if TYPE_CHECKING:
     from .slot_event import SlotEvent, SlotEventType
@@ -16,11 +17,6 @@ if TYPE_CHECKING:
 
 
 class SkeletonAnimation:
-    frame = 0.0
-    smooth: bool = True
-    bone_info: dict
-    slot_info: dict
-
     def __init__(
         self,
         info: dict,
@@ -35,20 +31,49 @@ class SkeletonAnimation:
         self.duration = info["duration"]
         self.framerate = framerate
         self.start_frame = frame
-        self.bone_info = info["bone"]
-        self.slot_info = info["slot"]
+        self.bone_info = self._normalize_bone_info(info.get("bone", []))
+        self.slot_info = self._normalize_slot_info(info.get("slot", []))
 
         self.skeleton = skeleton
         self._speed = speed
 
         self.on_animation_end = on_animation_end
+        self._end_callback_fired = False
 
+        self.frame = float(frame)
+        self.smooth = True
         self.playing = not paused
 
         self.events: "EventsDict" = {
             "bone": {},
             "slot": {},
         }
+
+    def _normalize_bone_info(self, bone_info: list[dict]) -> list[dict]:
+        normalized: list[dict] = []
+        for bone in bone_info:
+            entry = {"name": bone["name"]}
+            for track in BoneEvent.all_event_types:
+                if track in bone:
+                    entry[track] = normalize_frame_sequence(
+                        bone[track], self.duration
+                    )
+            normalized.append(entry)
+        return normalized
+
+    def _normalize_slot_info(self, slot_info: list[dict]) -> list[dict]:
+        from .slot_event import SlotEvent
+
+        normalized: list[dict] = []
+        for slot in slot_info:
+            entry = {"name": slot["name"]}
+            for track in SlotEvent.all_event_types:
+                if track in slot:
+                    entry[track] = normalize_frame_sequence(
+                        slot[track], self.duration
+                    )
+            normalized.append(entry)
+        return normalized
 
     def set_frame(self, frame: float):
         self._instantiate_events(frame)
@@ -70,10 +95,22 @@ class SkeletonAnimation:
             return
 
         self.frame += dt * self._speed * self.framerate
-        if self.frame >= self.duration:
-            if self.on_animation_end != "_loop":
-                on_animation_end = cast(Callable, self.on_animation_end)
-                on_animation_end()
+        if self.frame < self.duration:
+            return
+
+        if self.on_animation_end == "_loop":
+            # Keep the logical clock aligned with looping keyframe tracks.
+            if self.duration > 0:
+                self.frame %= self.duration
+            else:
+                self.frame = 0.0
+            return
+
+        self.frame = self.duration
+        self.playing = False
+        if not self._end_callback_fired:
+            self._end_callback_fired = True
+            cast(Callable, self.on_animation_end)()
 
     def update_visuals(self, dt: float):
         """
@@ -196,26 +233,24 @@ class SkeletonAnimation:
                         start_duration=start_duration,
                     )
 
-    def _frame_to_index_duration(self, frame_index: float, event_sequence: dict):
-        """Convert a frame index to an event index and duration."""
+    def _frame_to_index_duration(self, frame_index: float, event_sequence: list):
+        """Convert a frame index to an event index and duration into that event."""
         if frame_index > self.duration:
             raise ValueError("Frame index is greater than animation duration.")
 
-        i: int = 0
-        duration_count: float = 0
+        i = 0
+        duration_count = 0.0
 
         for event in event_sequence:
-            if event["duration"] is None:
-                raise ValueError(
-                    "The animation data contains an event with a duration of None. This is not allowed."
-                )
-            if event["duration"] <= 0:
+            duration = float(event.get("duration") or 0.0)
+            if duration <= 0:
+                i += 1
                 continue
-            if duration_count >= frame_index:
-                return (i, duration_count - frame_index)
+            if duration_count + duration > frame_index or i == len(event_sequence) - 1:
+                return (i, frame_index - duration_count)
 
             i += 1
-            duration_count += float(event["duration"])
+            duration_count += duration
 
         raise ValueError(
             "The animation does not contain the specified frame index. There may be a problem with the animation data."

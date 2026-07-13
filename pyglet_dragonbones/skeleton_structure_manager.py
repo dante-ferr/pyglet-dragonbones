@@ -6,10 +6,31 @@ if TYPE_CHECKING:
     from .slot import Slot
 
 
+def _topological_bone_order(
+    bones: dict[str, "Bone"], bone_parent_names: dict[str, str]
+) -> list["Bone"]:
+    """Return bones in parent-before-child order for stable forward kinematics."""
+    ordered: list["Bone"] = []
+    visited: set[str] = set()
+
+    def visit(name: str):
+        if name in visited:
+            return
+        parent_name = bone_parent_names.get(name)
+        if parent_name is not None:
+            visit(parent_name)
+        visited.add(name)
+        ordered.append(bones[name])
+
+    for name in bones:
+        visit(name)
+    return ordered
+
+
 class SkeletonStructureManager:
     def __init__(self, skeleton: "Skeleton"):
         self.skeleton = skeleton
-        self.bones = self._load_bones()
+        self.bones, self.bone_update_order = self._load_bones()
         self.slots = None
 
         if self.skeleton.render:
@@ -22,7 +43,7 @@ class SkeletonStructureManager:
                 (self.skeleton.armature_data["slot"], slot_skin)
             )
 
-    def _load_bones(self) -> dict[str, "Bone"]:
+    def _load_bones(self) -> tuple[dict[str, "Bone"], list["Bone"]]:
         from .bone import Bone
 
         data = self.skeleton.armature_data["bone"]
@@ -44,7 +65,7 @@ class SkeletonStructureManager:
         for bone_name, parent_name in bone_parent_names.items():
             bones[bone_name].parent = bones[parent_name]
 
-        return bones
+        return bones, _topological_bone_order(bones, bone_parent_names)
 
     def _load_slots(self, data) -> dict[str, "Slot"]:
         from .slot import Slot

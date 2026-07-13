@@ -1,8 +1,6 @@
 from PIL import Image
 import json
 import math
-import numpy as np
-import matplotlib.pyplot as plt
 import pyglet
 from functools import cached_property, lru_cache
 from typing import Any, TYPE_CHECKING, TypedDict
@@ -47,7 +45,6 @@ class SubtextureManager:
     def _process_subtexture(self, subtexture_data: dict[str, Any]) -> Subtexture:
         """Processes a single subtexture entry from the texture atlas data."""
         name = subtexture_data["name"]
-        height = subtexture_data.get("height", 0)
         texture_frame = TextureFrame(
             frame_width=subtexture_data.get("frameWidth", 0),
             frame_height=subtexture_data.get("frameHeight", 0),
@@ -60,12 +57,6 @@ class SubtextureManager:
         image = self._create_pyglet_image(
             subtexture_data, x_transform, y_transform, texture_frame
         )
-
-        if name == "feather1":
-            middle_x = texture_frame["frame_width"] // 2 + texture_frame["frame_x"]
-            middle_y = height - (
-                texture_frame["frame_height"] // 2 + texture_frame["frame_y"]
-            )
 
         return Subtexture(name=name, angle=skX_degrees, image=image)
 
@@ -101,23 +92,9 @@ class SubtextureManager:
         width, height = subtexture_data["width"], subtexture_data["height"]
 
         cropped_image = self.atlas_image.crop((x, y, x + width, y + height))
-
-        # if subtexture_data["name"] == "feather1":
-        #     image_bytes = cropped_image.tobytes()
-        #     # The format is 'RGBA', so each pixel has 4 bytes (R, G, B, A)
-        #     image_array = np.frombuffer(image_bytes, dtype=np.uint8).reshape(
-        #         (height, width, 4)
-        #     )
-        #     plt.imshow(image_array)
-        #     plt.title(f"Plot for subtexture: {subtexture_data['name']}")
-        #     plt.show()
-
         image = pyglet.image.ImageData(width, height, "RGBA", cropped_image.tobytes())
 
         middle_x = texture_frame["frame_width"] // 2 + texture_frame["frame_x"]
-        # middle_y = height - (
-        #     texture_frame["frame_height"] // 2 + texture_frame["frame_y"]
-        # )
         middle_y = texture_frame["frame_height"] // 2 + texture_frame["frame_y"]
 
         image.anchor_x = round(middle_x - x_transform)
