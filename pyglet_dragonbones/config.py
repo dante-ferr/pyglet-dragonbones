@@ -3,8 +3,9 @@ class Config:
         self.fps = 60
         self.global_scale = 1.0
         # Shared crossfade window when switching skeleton animations.
-        # Kept short so one-shot clips (e.g. land ~0.36s) are not dominated by the blend.
-        self.animation_blend_duration = 0.06
+        # Short clips are still protected by resolve_animation_blend_duration's 25% cap
+        # (e.g. land ≈ 0.09s max), so this can stay smooth for idle/run transitions.
+        self.animation_blend_duration = 0.14
 
 
 config = Config()

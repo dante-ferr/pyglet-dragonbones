@@ -115,10 +115,10 @@ class AnimationBlendDurationTests(unittest.TestCase):
     def test_default_blend_used_when_clip_allows(self):
         previous = config.animation_blend_duration
         try:
-            config.animation_blend_duration = 0.06
+            config.animation_blend_duration = 0.14
             # idle-length clip: 160 @ 45fps → 25% ≈ 0.89s, so default wins
             blend = resolve_animation_blend_duration(160, 45)
-            self.assertAlmostEqual(blend, 0.06)
+            self.assertAlmostEqual(blend, 0.14)
         finally:
             config.animation_blend_duration = previous
 
