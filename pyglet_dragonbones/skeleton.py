@@ -115,13 +115,13 @@ class Skeleton:
         for bone in self.bones.values():
             bone.do_default_pose()
 
-    def on_animation_start(self):
+    def on_animation_start(self, blend_duration: float | None = None):
         # Every time we run a new animation, reset the skeleton to its default pose. That's necessary because some animations might not affect all
         # bones, and we don't want the previous animation's pose to affect the new one.
         self.do_default_pose()
 
         for bone in self.bones.values():
-            bone.on_animation_start()
+            bone.on_animation_start(blend_duration)
 
     def run_animation(
         self,

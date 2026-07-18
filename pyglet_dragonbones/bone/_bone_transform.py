@@ -78,8 +78,12 @@ class BoneTransform:
         if scale is not None:
             self.smoothing_enabled["scale"] = scale
 
-    def on_animation_start(self):
+    def on_animation_start(self, blend_duration: float | None = None):
         """Capture the current pose so the next clips can crossfade in sync."""
+        if blend_duration is not None:
+            self.blend_duration = float(blend_duration)
+        else:
+            self.blend_duration = float(config.animation_blend_duration)
         self._blend_from_position = self.bone.relative_position
         self._blend_from_angle = self.bone.relative_angle
         self._blend_from_scale = self.bone.relative_scale

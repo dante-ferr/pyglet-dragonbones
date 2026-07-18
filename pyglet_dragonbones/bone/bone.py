@@ -115,8 +115,8 @@ class Bone:
         """
         self.transform.set_smoothing(angle, position, scale)
 
-    def on_animation_start(self):
-        self.transform.on_animation_start()
+    def on_animation_start(self, blend_duration: float | None = None):
+        self.transform.on_animation_start(blend_duration)
 
     def _update_slots(self):
         for slot in self.slots.values():

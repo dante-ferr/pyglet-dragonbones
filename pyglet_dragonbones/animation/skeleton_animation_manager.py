@@ -1,5 +1,6 @@
 from typing import TYPE_CHECKING, Callable, Literal
 from .skeleton_animation import SkeletonAnimation
+from ..config import resolve_animation_blend_duration
 
 if TYPE_CHECKING:
     from ..skeleton import Skeleton
@@ -29,15 +30,20 @@ class SkeletonAnimationManager:
             return
         self.current_name = animation_name
 
-        self.skeleton.on_animation_start()
-
         if animation_name is None:
+            self.skeleton.on_animation_start()
             self.skeleton.do_default_pose()
             self.current = None
             return
 
+        animation_info = self._get_animation_info(animation_name)
+        blend_duration = resolve_animation_blend_duration(
+            animation_info["duration"], self.framerate
+        )
+        self.skeleton.on_animation_start(blend_duration)
+
         self.current = SkeletonAnimation(
-            info=self._get_animation_info(animation_name),
+            info=animation_info,
             skeleton=self.skeleton,
             framerate=self.framerate,
             frame=starting_frame,

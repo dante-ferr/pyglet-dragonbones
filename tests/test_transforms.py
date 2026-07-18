@@ -19,6 +19,7 @@ from pyglet_dragonbones.utils.math_utils import (
 )
 from pyglet_dragonbones.skeleton_structure_manager import _topological_bone_order
 from pyglet_dragonbones.animation.frame_utils import normalize_frame_sequence
+from pyglet_dragonbones.config import config, resolve_animation_blend_duration
 
 
 class FakeBone:
@@ -96,6 +97,54 @@ class FrameNormalizeTests(unittest.TestCase):
 
         self.assertTrue(periods)
         self.assertTrue(all(p == duration for p in periods))
+
+
+class AnimationBlendDurationTests(unittest.TestCase):
+    def test_short_clip_blend_is_capped(self):
+        # land: 16 frames @ 45fps ≈ 0.356s → 25% cap ≈ 0.089s
+        land_cap = (16.0 / 45.0) * 0.25
+        previous = config.animation_blend_duration
+        try:
+            config.animation_blend_duration = 0.2
+            blend = resolve_animation_blend_duration(16, 45)
+            self.assertAlmostEqual(blend, land_cap)
+            self.assertLess(blend, 0.2)
+        finally:
+            config.animation_blend_duration = previous
+
+    def test_default_blend_used_when_clip_allows(self):
+        previous = config.animation_blend_duration
+        try:
+            config.animation_blend_duration = 0.06
+            # idle-length clip: 160 @ 45fps → 25% ≈ 0.89s, so default wins
+            blend = resolve_animation_blend_duration(160, 45)
+            self.assertAlmostEqual(blend, 0.06)
+        finally:
+            config.animation_blend_duration = previous
+
+    def test_land_run_applies_resolved_blend_to_bones(self):
+        assets = (
+            Path(__file__).resolve().parents[2]
+            / "assets"
+            / "img"
+            / "sprites"
+            / "delver"
+        )
+        if not assets.exists():
+            self.skipTest("delver assets not available")
+
+        from pyglet_dragonbones.skeleton import Skeleton
+
+        previous = config.animation_blend_duration
+        try:
+            config.animation_blend_duration = 0.2
+            skeleton = Skeleton(str(assets), render=False)
+            expected = resolve_animation_blend_duration(16, skeleton.animation_manager.framerate)
+            skeleton.run_animation("land")
+            for bone in skeleton.bones.values():
+                self.assertAlmostEqual(bone.transform.blend_duration, expected)
+        finally:
+            config.animation_blend_duration = previous
 
 
 class TopologicalOrderTests(unittest.TestCase):
