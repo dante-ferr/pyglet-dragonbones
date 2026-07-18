@@ -22,4 +22,18 @@ __all__ = [
     "rotate_position",
     "shortest_angle_delta",
     "smoothstep",
+    "export_animation_frame",
+    "pose_skeleton_at_frame",
 ]
+
+
+def __getattr__(name: str):
+    if name in ("export_animation_frame", "pose_skeleton_at_frame"):
+        from .export_animation_frame import export_animation_frame, pose_skeleton_at_frame
+
+        return {
+            "export_animation_frame": export_animation_frame,
+            "pose_skeleton_at_frame": pose_skeleton_at_frame,
+        }[name]
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
