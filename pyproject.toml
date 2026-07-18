@@ -14,6 +14,7 @@ Pillow = "*"
 
 [tool.poetry.scripts]
 export-animation-frame = "pyglet_dragonbones.utils.export_animation_frame:main"
+export-animation-gif = "pyglet_dragonbones.utils.export_animation_gif:main"
 
 [tool.poetry.dev-dependencies]
 matplotlib = "*"

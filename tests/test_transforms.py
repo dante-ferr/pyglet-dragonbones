@@ -215,6 +215,38 @@ class BoneTransformIntegrationTests(unittest.TestCase):
 
         self.assertAlmostEqual(head.relative_angle, torso.relative_angle)
 
+    def test_uniform_skeleton_scale_does_not_amplify_angles(self):
+        """Mirror flip uses scale *sign* only; magnitude is for size/position."""
+        if not self.assets.exists():
+            self.skipTest("delver assets not available")
+
+        from pyglet_dragonbones.skeleton import Skeleton
+
+        skeleton = Skeleton(str(self.assets), render=False)
+        skeleton.position = (0.0, 0.0)
+        torso = skeleton.bones["torso"]
+        torso.transform.set_smoothing(angle=False, position=False, scale=False)
+        torso.relative_angle = -36.6
+        torso.relative_position = (2.0, 5.0)
+        torso.transform.target_relative_angle = -36.6
+        torso.transform.target_relative_position = (2.0, 5.0)
+
+        skeleton.scale = (1.0, 1.0)
+        for bone in skeleton.bone_update_order:
+            bone.transform.update(0.0)
+        angle_at_1 = torso.angle
+        offset_at_1 = (torso.position[0], torso.position[1])
+
+        skeleton.scale = (4.0, 4.0)
+        for bone in skeleton.bone_update_order:
+            bone.transform.update(0.0)
+        angle_at_4 = torso.angle
+        offset_at_4 = (torso.position[0], torso.position[1])
+
+        self.assertAlmostEqual(angle_at_1, angle_at_4)
+        self.assertAlmostEqual(offset_at_4[0], offset_at_1[0] * 4.0)
+        self.assertAlmostEqual(offset_at_4[1], offset_at_1[1] * 4.0)
+
     def test_child_follows_parent_immediately(self):
         if not self.assets.exists():
             self.skipTest("delver assets not available")

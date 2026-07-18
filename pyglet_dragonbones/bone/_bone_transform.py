@@ -107,11 +107,13 @@ class BoneTransform:
         )
 
     def _update_angle(self):
-        # Mirror-aware: negative scale product flips local rotation when facing left.
-        scaled_angle = (
-            self.bone.relative_angle * self.bone.scale[0] * self.bone.scale[1]
-        )
-        anchored_angle = scaled_angle + self.base_angle
+        # Mirror-aware: only the *sign* of the scale product flips local rotation
+        # when facing left. Magnitude must be ignored — otherwise uniform skeleton
+        # scale (e.g. export upscaling) multiplies angles and parts spin wildly.
+        scale_product = self.bone.scale[0] * self.bone.scale[1]
+        mirror = -1.0 if scale_product < 0.0 else 1.0
+        mirrored_angle = self.bone.relative_angle * mirror
+        anchored_angle = mirrored_angle + self.base_angle
 
         parent = self.bone.parent
         parent_angle = parent.angle

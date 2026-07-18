@@ -63,6 +63,8 @@ def pose_skeleton_at_frame(
         for bone in skeleton.bones.values():
             bone.set_smoothing(angle=False, position=False, scale=False)
 
+        # Force a fresh clip so re-posing the same animation at another frame works.
+        skeleton.animation_manager.current_name = None
         skeleton.run_animation(animation, starting_frame=frame, on_end=lambda: None)
         # Apply keyframe targets once without advancing the clip clock.
         skeleton.update(0.0)
