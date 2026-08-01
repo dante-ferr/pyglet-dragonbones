@@ -1,7 +1,8 @@
 from .skeleton import Skeleton
 from .config import config
+from .detachment import DetachedPart
 
-__all__ = ["Skeleton", "config", "SkeletonBody"]
+__all__ = ["Skeleton", "config", "SkeletonBody", "DetachedPart"]
 
 
 def __getattr__(name: str):

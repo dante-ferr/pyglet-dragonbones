@@ -2,6 +2,7 @@ import json
 import os
 import pyglet
 from .animation.skeleton_animation_manager import SkeletonAnimationManager
+from .detachment import DetachedPart
 from .skeleton_structure_manager import SkeletonStructureManager
 from .utils.math_utils import approach_angle
 from typing import TYPE_CHECKING, Literal, Callable
@@ -114,6 +115,30 @@ class Skeleton:
     def do_default_pose(self):
         for bone in self.bones.values():
             bone.do_default_pose()
+
+    def detach_slot(self, name: str, batch: pyglet.graphics.Batch | None = None) -> DetachedPart:
+        """Remove a slot from skeleton control, freezing its sprite's current pose.
+
+        The returned DetachedPart wraps the (still drawable) sprite so an
+        external driver (e.g. a physics engine) can pose it freely. When
+        ``batch`` is given, the sprite is migrated to it; otherwise it stays
+        in the skeleton's batch.
+        """
+        if not self.slots or name not in self.slots:
+            raise KeyError(f"Skeleton has no slot named {name!r} to detach.")
+
+        slot = self.slots.pop(name)
+        slot.bone.slots.pop(name, None)
+
+        sprite = slot.sprite
+        if batch is not None:
+            sprite.batch = batch
+        return DetachedPart(name, sprite)
+
+    def detach_all_slots(self, batch: pyglet.graphics.Batch | None = None) -> list[DetachedPart]:
+        """Detach every slot, leaving the skeleton with no visible parts."""
+        names = list(self.slots or [])
+        return [self.detach_slot(name, batch=batch) for name in names]
 
     def on_animation_start(self, blend_duration: float | None = None):
         # Every time we run a new animation, reset the skeleton to its default pose. That's necessary because some animations might not affect all
