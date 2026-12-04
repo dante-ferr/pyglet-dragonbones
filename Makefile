@@ -1,8 +1,9 @@
 # One-command entry points. Requires uv (https://docs.astral.sh/uv/) or Docker.
-SAMPLE := examples/assets/stickman
+SAMPLE := examples/assets/delver
 OUT    ?= out
+ANIMS  := idle run jump fall
 
-.PHONY: demo test render assets docker clean
+.PHONY: demo test render gifs docker clean
 
 demo:            ## Open a window playing the sample animation (SPACE switches clips)
 	uv run examples/demo.py
@@ -12,12 +13,12 @@ test:            ## Unit + headless (EGL) render tests, no display needed
 
 render:          ## Headless: save a screenshot and GIFs of the sample to $(OUT)/
 	mkdir -p $(OUT)
-	PYGLET_HEADLESS=true uv run examples/demo.py --headless --frames 90 --animation walk --screenshot $(OUT)/demo.png
-	PYGLET_HEADLESS=true uv run export-animation-gif $(SAMPLE) walk -o $(OUT)/walk.gif --scale 2
-	PYGLET_HEADLESS=true uv run export-animation-gif $(SAMPLE) idle -o $(OUT)/idle.gif --scale 2
+	PYGLET_HEADLESS=true uv run examples/demo.py --headless --frames 90 --animation run --screenshot $(OUT)/demo.png
+	for a in $(ANIMS); do PYGLET_HEADLESS=true uv run export-animation-gif $(SAMPLE) $$a -o $(OUT)/$$a.gif --scale 4; done
 
-assets:          ## Regenerate the synthetic stickman sample
-	uv run examples/make_sample_skeleton.py
+gifs:            ## Regenerate the README GIFs in docs/
+	$(MAKE) render OUT=docs
+	rm -f docs/demo.png
 
 docker:          ## Same as test + render, inside Docker (only Docker required)
 	mkdir -p out

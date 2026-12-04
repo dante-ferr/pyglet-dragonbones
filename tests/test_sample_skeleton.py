@@ -1,4 +1,4 @@
-"""End-to-end tests against the bundled stickman sample.
+"""End-to-end tests against the bundled delver sample.
 
 The logic tests need no display. The render test draws real frames through
 pyglet's headless (EGL) backend in a subprocess and is skipped when EGL is not
@@ -19,25 +19,16 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-SAMPLE = ROOT / "examples" / "assets" / "stickman"
+SAMPLE = ROOT / "examples" / "assets" / "delver"
 
 
 class SampleAssetTests(unittest.TestCase):
-    def test_committed_sample_matches_generator(self):
-        sys.path.insert(0, str(ROOT / "examples"))
-        try:
-            from make_sample_skeleton import build
-        finally:
-            sys.path.pop(0)
-
-        with tempfile.TemporaryDirectory() as tmp:
-            out = build(Path(tmp) / "stickman")
-            for name in ("stickman_ske.json", "stickman_tex.json"):
-                self.assertEqual(
-                    json.loads((out / name).read_text()),
-                    json.loads((SAMPLE / name).read_text()),
-                    f"{name} is stale; rerun examples/make_sample_skeleton.py",
-                )
+    def test_bundled_export_is_complete(self):
+        for name in ("delver_ske.json", "delver_tex.json", "delver_tex.png"):
+            self.assertTrue((SAMPLE / name).is_file(), name)
+        data = json.loads((SAMPLE / "delver_ske.json").read_text())
+        names = [a["name"] for a in data["armature"][0]["animation"]]
+        self.assertEqual(names, ["run", "idle", "jump", "fall", "go_up", "land"])
 
 
 class SampleLogicTests(unittest.TestCase):
@@ -47,32 +38,33 @@ class SampleLogicTests(unittest.TestCase):
         self.skeleton = Skeleton(str(SAMPLE), render=False)
 
     def test_structure_loads(self):
-        self.assertEqual(len(self.skeleton.bones), 10)
+        self.assertEqual(len(self.skeleton.bones), 9)
         names = [b.name for b in self.skeleton.bone_update_order]
         self.assertEqual(names[0], "root")
-        self.assertLess(names.index("thigh_front"), names.index("shin_front"))
+        self.assertLess(names.index("head"), names.index("feather"))
+        self.assertLess(names.index("torso"), names.index("cloak"))
         self.assertIsNone(self.skeleton.slots)  # render=False skips textures
 
-    def test_walk_animation_loops(self):
-        self.skeleton.run_animation("walk")
+    def test_run_animation_loops(self):
+        self.skeleton.run_animation("run")
         animation = self.skeleton.animation_manager.current
         self.assertIsNotNone(animation)
         assert animation is not None
-        self.assertEqual(animation.duration, 24)
+        self.assertEqual(animation.duration, 32)
 
-        # 24 frames @ 24 fps -> one loop per second. Step 1.5 s in 1/60 s ticks.
-        for _ in range(90):
+        # 32 frames @ 45 fps; step 1 s in 1/60 s ticks -> 45 frames -> frame 13.
+        for _ in range(60):
             self.skeleton.update(1 / 60)
         self.assertTrue(animation.playing)
-        self.assertAlmostEqual(animation.frame, 12.0, places=4)
+        self.assertAlmostEqual(animation.frame, 13.0, places=4)
 
     def test_one_shot_animation_fires_callback(self):
         ended = []
-        self.skeleton.run_animation("idle", on_end=lambda: ended.append(True))
-        for _ in range(130):  # 48 frames @ 24 fps = 2 s
+        self.skeleton.run_animation("land", on_end=lambda: ended.append(True))
+        for _ in range(30):  # 16 frames @ 45 fps ~= 0.36 s
             self.skeleton.update(1 / 60)
         self.assertEqual(ended, [True])
-        self.assertEqual(self.skeleton.current_animation_name, "idle")
+        self.assertEqual(self.skeleton.current_animation_name, "land")
 
     def test_unknown_animation_raises(self):
         with self.assertRaises(ValueError):
@@ -90,7 +82,7 @@ class DisplaylessImportTests(unittest.TestCase):
             "import sys\n"
             "from pyglet_dragonbones import Skeleton, DetachedPart, config\n"
             f"s = Skeleton({str(SAMPLE)!r}, render=False)\n"
-            "s.run_animation('idle')\n"  # idle has a slot (displayFrame) track
+            "s.run_animation('run')\n"  # run has slot (displayFrame) tracks
             "for _ in range(60): s.update(1 / 60)\n"
             "print(sorted(m for m in sys.modules if m.startswith('pyglet.gl')))\n"
         )
@@ -121,7 +113,7 @@ class HeadlessRenderTests(unittest.TestCase):
                     "--frames",
                     "20",
                     "--animation",
-                    "walk",
+                    "run",
                     "--screenshot",
                     str(shot),
                 ],

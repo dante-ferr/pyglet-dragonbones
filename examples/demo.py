@@ -1,9 +1,9 @@
 """Play a DragonBones animation in a pyglet window.
 
     uv run examples/demo.py                      # interactive window
-    uv run examples/demo.py --headless --frames 120 --screenshot out.png
+    uv run examples/demo.py --headless --frames 120 --animation run --screenshot out.png
 
-Controls: SPACE toggles idle/walk, LEFT/RIGHT flips the character, ESC quits.
+Controls: SPACE cycles animations, LEFT/RIGHT flips the character, ESC quits.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pyglet
 
-DEFAULT_SKELETON = Path(__file__).resolve().parent / "assets" / "stickman"
+DEFAULT_SKELETON = Path(__file__).resolve().parent / "assets" / "delver"
 GROUND_Y = 80
 
 
@@ -26,10 +26,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         type=Path,
         default=DEFAULT_SKELETON,
         help="Folder with <name>_ske.json, <name>_tex.json, <name>_tex.png "
-        "(default: bundled stickman sample)",
+        "(default: bundled AI Delver character)",
     )
     parser.add_argument("-a", "--animation", default=None, help="Animation to start with")
-    parser.add_argument("--scale", type=float, default=2.5, help="Skeleton scale (default: 2.5)")
+    parser.add_argument("--scale", type=float, default=6.0, help="Skeleton scale (default: 6)")
     parser.add_argument(
         "--headless",
         action="store_true",

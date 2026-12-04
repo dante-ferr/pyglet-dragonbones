@@ -71,11 +71,7 @@ class FrameNormalizeTests(unittest.TestCase):
         import json
 
         assets = (
-            Path(__file__).resolve().parents[2]
-            / "assets"
-            / "img"
-            / "sprites"
-            / "delver"
+            Path(__file__).resolve().parents[1] / "examples" / "assets" / "delver"
             / "delver_ske.json"
         )
         if not assets.exists():
@@ -124,11 +120,7 @@ class AnimationBlendDurationTests(unittest.TestCase):
 
     def test_land_run_applies_resolved_blend_to_bones(self):
         assets = (
-            Path(__file__).resolve().parents[2]
-            / "assets"
-            / "img"
-            / "sprites"
-            / "delver"
+            Path(__file__).resolve().parents[1] / "examples" / "assets" / "delver"
         )
         if not assets.exists():
             self.skipTest("delver assets not available")
@@ -165,11 +157,7 @@ class BoneTransformIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.assets = (
-            Path(__file__).resolve().parents[2]
-            / "assets"
-            / "img"
-            / "sprites"
-            / "delver"
+            Path(__file__).resolve().parents[1] / "examples" / "assets" / "delver"
         )
 
     def test_large_dt_does_not_fling_relative_pose(self):
