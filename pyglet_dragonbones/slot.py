@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import pyglet
 from .subtexture_manager import Subtexture
 from typing import TYPE_CHECKING

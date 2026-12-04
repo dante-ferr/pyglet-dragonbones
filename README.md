@@ -74,7 +74,16 @@ pyglet.app.run()
 ```
 
 `Skeleton(path, render=False)` runs only the animation clock (no textures, no
-GL), which is useful on game servers.
+GL), which is useful on game servers. Importing the package never touches
+OpenGL, so this works on machines without a display:
+
+```sh
+env -u DISPLAY -u WAYLAND_DISPLAY uv run python -c "import pyglet_dragonbones"
+```
+
+Coordinates follow the DragonBones export as-is: data is y-down with
+clockwise-positive angles (a display with `y: 10` sits 10 px *below* its bone),
+and the library converts to pyglet's y-up screen space.
 
 Supported DragonBones features: bone hierarchies with translate / rotate /
 scale keyframes, slot display swaps (`displayFrame`), looping and one-shot

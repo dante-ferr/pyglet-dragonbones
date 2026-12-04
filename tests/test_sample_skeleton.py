@@ -79,6 +79,33 @@ class SampleLogicTests(unittest.TestCase):
             self.skeleton.run_animation("fly")
 
 
+class DisplaylessImportTests(unittest.TestCase):
+    def test_import_and_logic_need_no_display(self):
+        env = {
+            k: v
+            for k, v in os.environ.items()
+            if k not in ("DISPLAY", "WAYLAND_DISPLAY", "PYGLET_HEADLESS")
+        }
+        code = (
+            "import sys\n"
+            "from pyglet_dragonbones import Skeleton, DetachedPart, config\n"
+            f"s = Skeleton({str(SAMPLE)!r}, render=False)\n"
+            "s.run_animation('idle')\n"  # idle has a slot (displayFrame) track
+            "for _ in range(60): s.update(1 / 60)\n"
+            "print(sorted(m for m in sys.modules if m.startswith('pyglet.gl')))\n"
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", code],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            env=env,
+            cwd=ROOT,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "[]")
+
+
 class HeadlessRenderTests(unittest.TestCase):
     def test_demo_renders_headless(self):
         if os.environ.get("PYGLET_DRAGONBONES_SKIP_GL") == "1":
