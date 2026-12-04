@@ -45,6 +45,14 @@ class SampleLogicTests(unittest.TestCase):
         self.assertLess(names.index("torso"), names.index("cloak"))
         self.assertIsNone(self.skeleton.slots)  # render=False skips textures
 
+    def test_demo_character_has_no_cloak_slot(self):
+        # The cape is a physics object in AI Delver, so the demo drops its static sprite.
+        import json
+
+        data = json.loads((SAMPLE / "delver_ske.json").read_text())
+        slots = [s["name"] for s in data["armature"][0]["slot"]]
+        self.assertNotIn("cloak", slots)
+
     def test_run_animation_loops(self):
         self.skeleton.run_animation("run")
         animation = self.skeleton.animation_manager.current
