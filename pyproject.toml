@@ -1,23 +1,26 @@
-[tool.poetry]
+[project]
 name = "pyglet_dragonbones"
 version = "0.1.0"
-description = ""
-authors = ["Dante Ferreira"]
-packages = [{ include = "pyglet_dragonbones" }]
+description = "Render and animate DragonBones skeletal animations with pyglet."
+authors = [{ name = "Dante Ferreira" }]
+requires-python = ">=3.10"
+dependencies = [
+    "pyglet>=2.1,<3",
+    "numpy",
+    "Pillow",
+    # SkeletonBody uses Space.add_collision_handler, removed in pymunk 7.
+    "pymunk>=6,<7",
+]
 
-[tool.poetry.dependencies]
-python = ">=3.10.0"
-pymunk = "*"
-numpy = "*"
-pyglet = "*"
-Pillow = "*"
-
-[tool.poetry.scripts]
+[project.scripts]
 export-animation-frame = "pyglet_dragonbones.utils.export_animation_frame:main"
 export-animation-gif = "pyglet_dragonbones.utils.export_animation_gif:main"
 
-[tool.poetry.dev-dependencies]
-matplotlib = "*"
+[dependency-groups]
+dev = ["matplotlib"]
+
+[tool.poetry]
+packages = [{ include = "pyglet_dragonbones" }]
 
 
 [build-system]
