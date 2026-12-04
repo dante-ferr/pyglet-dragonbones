@@ -1,0 +1,8 @@
+services:
+  demo:
+    build: .
+    image: pyglet-dragonbones-demo
+    volumes:
+      - ./out:/out
+    # Write rendered files as the host user instead of root.
+    user: "${UID:-1000}:${GID:-1000}"
