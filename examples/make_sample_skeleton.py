@@ -53,18 +53,19 @@ def _head(blink: bool) -> Image.Image:
 
 
 # (display name, image, bone-local transform of the image centre).
-# DragonBones uses a y-down coordinate system.
+# DragonBones uses a y-down coordinate system: negative y is above the bone
+# origin (torso, head), positive y hangs below it (arms, legs).
 def _displays():
     return [
-        ("torso", _limb(16, 46, SHIRT), {"x": 0, "y": 21}),
-        ("head", _head(blink=False), {"x": 2, "y": 14}),
-        ("head_blink", _head(blink=True), {"x": 2, "y": 14}),
-        ("arm_front", _limb(9, 36, SHIRT), {"x": 0, "y": -15}),
-        ("arm_back", _limb(9, 36, SHIRT_DARK), {"x": 0, "y": -15}),
-        ("thigh_front", _limb(11, 32, PANTS), {"x": 0, "y": -14}),
-        ("thigh_back", _limb(11, 32, PANTS_DARK), {"x": 0, "y": -14}),
-        ("shin_front", _limb(10, 32, PANTS), {"x": 0, "y": -14}),
-        ("shin_back", _limb(10, 32, PANTS_DARK), {"x": 0, "y": -14}),
+        ("torso", _limb(16, 46, SHIRT), {"x": 0, "y": -21}),
+        ("head", _head(blink=False), {"x": 2, "y": -14}),
+        ("head_blink", _head(blink=True), {"x": 2, "y": -14}),
+        ("arm_front", _limb(9, 36, SHIRT), {"x": 0, "y": 15}),
+        ("arm_back", _limb(9, 36, SHIRT_DARK), {"x": 0, "y": 15}),
+        ("thigh_front", _limb(11, 32, PANTS), {"x": 0, "y": 14}),
+        ("thigh_back", _limb(11, 32, PANTS_DARK), {"x": 0, "y": 14}),
+        ("shin_front", _limb(10, 32, PANTS), {"x": 0, "y": 14}),
+        ("shin_back", _limb(10, 32, PANTS_DARK), {"x": 0, "y": 14}),
     ]
 
 

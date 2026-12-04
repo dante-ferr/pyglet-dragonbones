@@ -61,16 +61,28 @@ class SubtextureManager:
         return Subtexture(name=name, angle=skX_degrees, image=image)
 
     def _get_transforms(self, name: str) -> tuple[float, float, float]:
-        """Calculates the final x, y, and angle transforms for a subtexture."""
+        """Calculates the display offset and texture angle for a subtexture.
+
+        DragonBones data is y-down with clockwise-positive rotations, and the
+        offset returned here stays in that convention. The y-up conversion
+        happens once, in the root bone (180 degree turn plus an x mirror, see
+        ``BoneTransform``), which every sprite inherits through its rotation
+        and scale.
+
+        The sprite does not carry its bone's own setup rotation (the texture
+        angle cancels it), so the display offset, which DragonBones applies in
+        the rotated bone frame, is pre-rotated by that same angle here.
+        """
         skin_transform = self.slot_skin_transforms.get(name, {})
         bone_transform = self.bone_transforms.get(self.display_bone_dict[name], {})
 
         x_transform = skin_transform.get("x", 0)
         y_transform = skin_transform.get("y", 0)
-        skX_degrees = -bone_transform.get("skX", 0)
+        bone_angle = bone_transform.get("skX", 0)
+        texture_angle = -bone_angle
 
-        if skX_degrees != 0:
-            angle_radians = math.radians(skX_degrees)
+        if bone_angle != 0:
+            angle_radians = math.radians(bone_angle)
             cos_angle = math.cos(angle_radians)
             sin_angle = math.sin(angle_radians)
             x_rotated = x_transform * cos_angle - y_transform * sin_angle
@@ -78,7 +90,7 @@ class SubtextureManager:
 
             x_transform, y_transform = x_rotated, y_rotated
 
-        return x_transform, y_transform, skX_degrees
+        return x_transform, y_transform, texture_angle
 
     def _create_pyglet_image(
         self,
@@ -97,8 +109,12 @@ class SubtextureManager:
         middle_x = texture_frame["frame_width"] // 2 + texture_frame["frame_x"]
         middle_y = texture_frame["frame_height"] // 2 + texture_frame["frame_y"]
 
+        # The atlas rows are handed to pyglet top-down, so anchor_y counts from
+        # the image's top edge like DragonBones' y-down frame (the root bone's
+        # y flip puts the texture back upright on screen). Moving the anchor
+        # by -offset moves the drawn image by +offset on both axes.
         image.anchor_x = round(middle_x - x_transform)
-        image.anchor_y = round(middle_y + y_transform)
+        image.anchor_y = round(middle_y - y_transform)
         return image
 
     @lru_cache(maxsize=1)

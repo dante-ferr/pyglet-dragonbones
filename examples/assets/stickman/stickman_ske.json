@@ -124,7 +124,7 @@
                   "name": "arm_back",
                   "transform": {
                     "x": 0,
-                    "y": -15
+                    "y": 15
                   }
                 }
               ]
@@ -136,7 +136,7 @@
                   "name": "thigh_back",
                   "transform": {
                     "x": 0,
-                    "y": -14
+                    "y": 14
                   }
                 }
               ]
@@ -148,7 +148,7 @@
                   "name": "shin_back",
                   "transform": {
                     "x": 0,
-                    "y": -14
+                    "y": 14
                   }
                 }
               ]
@@ -160,7 +160,7 @@
                   "name": "torso",
                   "transform": {
                     "x": 0,
-                    "y": 21
+                    "y": -21
                   }
                 }
               ]
@@ -172,7 +172,7 @@
                   "name": "thigh_front",
                   "transform": {
                     "x": 0,
-                    "y": -14
+                    "y": 14
                   }
                 }
               ]
@@ -184,7 +184,7 @@
                   "name": "shin_front",
                   "transform": {
                     "x": 0,
-                    "y": -14
+                    "y": 14
                   }
                 }
               ]
@@ -196,14 +196,14 @@
                   "name": "head",
                   "transform": {
                     "x": 2,
-                    "y": 14
+                    "y": -14
                   }
                 },
                 {
                   "name": "head_blink",
                   "transform": {
                     "x": 2,
-                    "y": 14
+                    "y": -14
                   }
                 }
               ]
@@ -215,7 +215,7 @@
                   "name": "arm_front",
                   "transform": {
                     "x": 0,
-                    "y": -15
+                    "y": 15
                   }
                 }
               ]
